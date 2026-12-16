@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F3F4F8">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="설정"
+            android:textColor="#1A237E"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <!-- 목표 -->
+        <TextView style="@style/SettingSection" android:text="공부 목표" />
+        <LinearLayout style="@style/SettingCard">
+            <TextView style="@style/SettingLabel" android:text="하루 목표 공부 시간 (분)" />
+            <EditText android:id="@+id/etGoal" style="@style/SettingNumber" />
+            <TextView style="@style/SettingLabel" android:text="자리 비움 판단 시간 (초)" />
+            <TextView style="@style/SettingHint" android:text="이 시간 동안 사람이 안 보이면 측정을 멈춰요" />
+            <EditText android:id="@+id/etAway" style="@style/SettingNumber" />
+        </LinearLayout>
+
+        <!-- 카메라 -->
+        <TextView style="@style/SettingSection" android:text="카메라" />
+        <LinearLayout style="@style/SettingCard">
+            <TextView style="@style/SettingLabel" android:text="자세 모드" />
+            <RadioGroup
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <RadioButton android:id="@+id/rbSide" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="측면 (옆에서)" />
+                <RadioButton android:id="@+id/rbFront" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:text="정면 (앞에서)" />
+            </RadioGroup>
+
+            <TextView style="@style/SettingLabel" android:text="사용할 카메라" />
+            <RadioGroup
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <RadioButton android:id="@+id/rbCamFront" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="전면 (셀카)" />
+                <RadioButton android:id="@+id/rbCamBack" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:text="후면 (화질 좋음)" />
+            </RadioGroup>
+
+            <TextView style="@style/SettingLabel" android:text="휴대폰 놓는 방향" />
+            <RadioGroup
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <RadioButton android:id="@+id/rbPortrait" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="세로" />
+                <RadioButton android:id="@+id/rbLandscape" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:text="가로" />
+            </RadioGroup>
+        </LinearLayout>
+
+        <!-- 자세 기준 -->
+        <TextView style="@style/SettingSection" android:text="자세 기준 (공부 화면의 '기준 잡기'로 자동 설정 가능)" />
+        <LinearLayout style="@style/SettingCard">
+            <TextView style="@style/SettingLabel" android:text="[측면] 목 기울기 한계 (°)" />
+            <TextView style="@style/SettingHint" android:text="어깨→귀 선이 앞으로 기운 각도. 작을수록 엄격해요 (기본 35)" />
+            <EditText android:id="@+id/etNeck" style="@style/SettingNumber" />
+
+            <TextView style="@style/SettingLabel" android:text="[측면] 고개 숙임 한계 (°)" />
+            <TextView style="@style/SettingHint" android:text="귀→코 선이 아래로 숙인 각도. 책에 머리를 박으면 커져요 (기본 45)" />
+            <EditText android:id="@+id/etHeadDown" style="@style/SettingNumber" />
+
+            <TextView style="@style/SettingLabel" android:text="[정면] 머리 높이 최소값" />
+            <TextView style="@style/SettingHint" android:text="어깨선 위 코 높이 ÷ 어깨너비 × 100. 클수록 엄격해요 (기본 45)" />
+            <EditText android:id="@+id/etFrontHeight" style="@style/SettingNumber" />
+
+            <TextView style="@style/SettingLabel" android:text="[정면] 어깨 기울기 한계 (°)" />
+            <EditText android:id="@+id/etTilt" style="@style/SettingNumber" />
+
+            <TextView style="@style/SettingLabel" android:text="경고까지 기다리는 시간 (초)" />
+            <TextView style="@style/SettingHint" android:text="나쁜 자세가 이 시간 넘게 계속되면 경고음이 울려요" />
+            <EditText android:id="@+id/etWarnDelay" style="@style/SettingNumber" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/swSound"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="경고음 켜기 (알람 음량을 따라요)"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <!-- 타임랩스 -->
+        <TextView style="@style/SettingSection" android:text="타임랩스" />
+        <LinearLayout style="@style/SettingCard">
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/swTimelapse"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="공부하는 모습 타임랩스 촬영"
+                android:textSize="15sp" />
+            <TextView style="@style/SettingLabel" android:text="촬영 간격 (초)" />
+            <TextView style="@style/SettingHint" android:text="10초 간격이면 1시간 공부가 약 36초 영상이 돼요" />
+            <EditText android:id="@+id/etInterval" style="@style/SettingNumber" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnSave"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginTop="20dp"
+            android:text="저장"
+            android:textSize="18sp" />
+
+        <Button
+            android:id="@+id/btnReset"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:text="기본값으로 되돌리기" />
+    </LinearLayout>
+</ScrollView>
