@@ -5,11 +5,21 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check signing key
+        run: |
+          if [ -z "${{ secrets.KEYSTORE_BASE64 }}" ] || [ -z "${{ secrets.KEYSTORE_PASSWORD }}" ]; then
+            echo "::error::GitHub Secrets에 KEYSTORE_BASE64, KEYSTORE_PASSWORD를 먼저 등록하세요."
+            exit 1
+          fi
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -22,11 +32,23 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Decode signing key
+        run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/studymate.jks"
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Build release APK
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/studymate.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/release/app-release.apk study_mate.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
         with:
-          name: StudyMate-apk
-          path: app/build/outputs/apk/debug/*.apk
+          tag_name: v1.0.${{ github.run_number }}
+          name: 공부 지킴이 v1.0.${{ github.run_number }}
+          body: ${{ github.event.head_commit.message }}
+          files: study_mate.apk
+          make_latest: true
