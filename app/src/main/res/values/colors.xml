@@ -1,4 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="icon_bg">#3F51B5</color>
+    <!-- Airbnb 스타일 색: 흰 바탕 + Rausch 코랄 한 가지 강조색 -->
+    <color name="icon_bg">#FF385C</color>
+    <color name="rausch">#FF385C</color>
+    <color name="rausch_dark">#E00B41</color>
+    <color name="coral_soft">#FFF1F3</color>
+    <color name="ink">#222222</color>
+    <color name="ink_secondary">#6A6A6A</color>
+    <color name="ink_tertiary">#929292</color>
+    <color name="hairline">#DDDDDD</color>
+    <color name="divider">#EBEBEB</color>
+    <color name="surface_soft">#F7F7F7</color>
+    <color name="success">#008A05</color>
+    <color name="babu">#00A699</color>
+    <color name="amber">#FFB400</color>
+    <color name="night">#1B2440</color>
 </resources>

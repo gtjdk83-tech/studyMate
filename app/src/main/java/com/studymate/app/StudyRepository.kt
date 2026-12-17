@@ -13,7 +13,10 @@ data class StudySession(
     val studyMs: Long,
     val badMs: Long,
     val warnings: Int,
-    val goalMin: Int
+    val goalMin: Int,
+    /** 타임랩스 영상 주소 (없으면 null) */
+    val videoUri: String? = null,
+    val mode: Int = PostureMode.SIDE
 )
 
 data class DaySummary(
@@ -44,7 +47,9 @@ object StudyRepository {
                     studyMs = o.getLong("studyMs"),
                     badMs = o.optLong("badMs", 0L),
                     warnings = o.optInt("warnings", 0),
-                    goalMin = o.optInt("goalMin", 120)
+                    goalMin = o.optInt("goalMin", 120),
+                    videoUri = o.optString("videoUri", "").ifEmpty { null },
+                    mode = o.optInt("mode", PostureMode.SIDE)
                 )
             }
         } catch (e: Exception) {
@@ -54,7 +59,7 @@ object StudyRepository {
 
     private fun save(ctx: Context, list: List<StudySession>) {
         val arr = JSONArray()
-        list.forEach { s ->
+        list.sortedBy { it.start }.forEach { s ->
             arr.put(JSONObject().apply {
                 put("start", s.start)
                 put("end", s.end)
@@ -62,13 +67,24 @@ object StudyRepository {
                 put("badMs", s.badMs)
                 put("warnings", s.warnings)
                 put("goalMin", s.goalMin)
+                put("videoUri", s.videoUri ?: "")
+                put("mode", s.mode)
             })
         }
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString(KEY, arr.toString()).apply()
     }
 
     fun add(ctx: Context, s: StudySession) {
-        save(ctx, load(ctx) + s)
+        save(ctx, load(ctx).filter { it.start != s.start } + s)
+    }
+
+    /** 백업에서 불러온 기록 합치기 (같은 시작 시각은 건너뜀). 추가된 개수 반환 */
+    fun merge(ctx: Context, incoming: List<StudySession>): Int {
+        val current = load(ctx)
+        val starts = current.map { it.start }.toHashSet()
+        val added = incoming.filter { starts.add(it.start) }
+        if (added.isNotEmpty()) save(ctx, current + added)
+        return added.size
     }
 
     fun clear(ctx: Context) {
@@ -78,14 +94,16 @@ object StudyRepository {
     fun totalForDay(ctx: Context, day: String): Long =
         load(ctx).filter { dayKey(it.start) == day }.sumOf { it.studyMs }
 
-    fun daySummaries(ctx: Context): List<DaySummary> =
-        load(ctx).groupBy { dayKey(it.start) }
-            .map { (day, list) ->
-                val sorted = list.sortedBy { it.start }
+    fun daySummaries(ctx: Context): List<DaySummary> = summarize(load(ctx))
+
+    fun summarize(list: List<StudySession>): List<DaySummary> =
+        list.groupBy { dayKey(it.start) }
+            .map { (day, items) ->
+                val sorted = items.sortedBy { it.start }
                 DaySummary(
                     day = day,
-                    totalMs = list.sumOf { it.studyMs },
-                    badMs = list.sumOf { it.badMs },
+                    totalMs = items.sumOf { it.studyMs },
+                    badMs = items.sumOf { it.badMs },
                     goalMin = sorted.last().goalMin,
                     sessions = sorted
                 )

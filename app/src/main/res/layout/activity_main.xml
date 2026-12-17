@@ -1,140 +1,312 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F3F4F8"
+    android:background="#FFFFFF"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:paddingStart="20dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="32dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="공부 지킴이"
-            android:textColor="#1A237E"
-            android:textSize="28sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvMode"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="#757575"
-            android:textSize="13sp" />
-
+        <!-- 상단: 제목 + 설정 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvGreeting"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="오늘도 차근차근 해 봐요"
+                    android:textColor="@color/ink_secondary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    style="@style/Text.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="공부 지킴이" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnSettings"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_round_btn"
+                android:contentDescription="설정"
+                android:src="@drawable/ic_tune" />
+        </LinearLayout>
+
+        <!-- 오늘 카드 -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/heroCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/divider"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="180dp"
+                    android:background="@drawable/bg_hero">
+
+                    <ImageView
+                        android:id="@+id/imgHero"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="공부하는 학생"
+                        android:padding="14dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/img_hero" />
+
+                    <TextView
+                        android:id="@+id/tvMode"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|start"
+                        android:layout_margin="12dp"
+                        android:background="@drawable/bg_round_pill_white"
+                        android:paddingStart="12dp"
+                        android:paddingTop="6dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="6dp"
+                        android:textColor="@color/ink"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="20dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="오늘 공부한 시간"
+                            android:textColor="@color/ink_secondary"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvToday"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="0분"
+                            android:textColor="@color/ink"
+                            android:textSize="32sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvTodayGoal"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textColor="@color/ink_secondary"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tvTodayResult"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <com.studymate.app.ProgressRingView
+                        android:id="@+id/ring"
+                        android:layout_width="96dp"
+                        android:layout_height="96dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <Button
+            android:id="@+id/btnStart"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
             android:layout_marginTop="16dp"
+            android:text="공부 시작하기"
+            android:textSize="17sp" />
+
+        <!-- 최근 기록 -->
+        <TextView
+            style="@style/Text.Section"
+            android:text="최근 기록" />
+
+        <TextView
+            android:id="@+id/tvHistoryHint"
+            style="@style/Text.Caption"
+            android:text="▶ 기록을 누르면 그때 공부한 모습 영상이 나와요"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/historyContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <LinearLayout
+            android:id="@+id/emptyState"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:background="@drawable/card_bg"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="140dp"
+                android:layout_height="100dp"
+                android:contentDescription="빈 공책"
+                android:scaleType="fitCenter"
+                android:src="@drawable/img_empty" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="아직 기록이 없어요"
+                android:textColor="@color/ink"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="첫 공부를 시작해 보세요!"
+                android:textColor="@color/ink_secondary"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- 백업 -->
+        <TextView
+            style="@style/Text.Section"
+            android:text="기록 백업" />
+
+        <TextView
+            style="@style/Text.Caption"
+            android:text="기록은 이 기기 안에만 저장돼요. 앱을 지우면 사라지니 가끔 백업해 두세요." />
+
+        <LinearLayout
+            android:id="@+id/backupCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/card_bg"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/btnShareExcel"
+                style="@style/ListRow">
+
+                <LinearLayout style="@style/SettingTexts">
+                    <TextView style="@style/ListTitle" android:text="엑셀로 공유하기" />
+                    <TextView style="@style/SettingHint" android:text="카카오톡 · 이메일 · 드라이브로 보내기" />
+                </LinearLayout>
+
+                <ImageView style="@style/ListChevron" />
+            </LinearLayout>
+
+            <View style="@style/ListDivider" />
+
+            <LinearLayout
+                android:id="@+id/btnSaveExcel"
+                style="@style/ListRow">
+
+                <LinearLayout style="@style/SettingTexts">
+                    <TextView style="@style/ListTitle" android:text="엑셀 파일로 저장" />
+                    <TextView style="@style/SettingHint" android:text="원하는 폴더나 드라이브에 저장하기" />
+                </LinearLayout>
+
+                <ImageView style="@style/ListChevron" />
+            </LinearLayout>
+
+            <View style="@style/ListDivider" />
+
+            <LinearLayout
+                android:id="@+id/btnRestore"
+                style="@style/ListRow">
+
+                <LinearLayout style="@style/SettingTexts">
+                    <TextView style="@style/ListTitle" android:text="백업 불러오기" />
+                    <TextView style="@style/SettingHint" android:text="저장해 둔 엑셀에서 기록 되살리기" />
+                </LinearLayout>
+
+                <ImageView style="@style/ListChevron" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnClear"
+            style="@style/Widget.StudyMate.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="기록 모두 지우기" />
+
+        <!-- 사용 팁 -->
+        <LinearLayout
+            android:id="@+id/tipsCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_tips"
             android:orientation="vertical"
             android:padding="18dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="오늘 공부한 시간"
-                android:textColor="#616161"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/tvToday"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="0분"
-                android:textColor="#212121"
-                android:textSize="40sp"
+                android:text="사용 팁"
+                android:textColor="@color/ink"
+                android:textSize="15sp"
                 android:textStyle="bold" />
 
-            <ProgressBar
-                android:id="@+id/todayBar"
-                style="?android:attr/progressBarStyleHorizontal"
+            <TextView
                 android:layout_width="match_parent"
-                android:layout_height="12dp"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:max="100" />
-
-            <TextView
-                android:id="@+id/tvTodayGoal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:textColor="#424242"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/tvTodayResult"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvTodaySessions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:lineSpacingExtra="4dp"
-                android:textColor="#616161"
-                android:textSize="13sp"
-                android:visibility="gone" />
+                android:lineSpacingExtra="5dp"
+                android:text="• 시작하면 3초 카운트다운 뒤 측정해요. 그동안 자리를 잡으세요.\n• '기준 잡기'도 3초 뒤 지금 자세를 재요. 바른 자세로 기다리면 돼요.\n• 내 모습이 신경 쓰이면 '화면 가리기'를 누르세요. 측정은 계속돼요.\n• 타임랩스 영상은 갤러리 Movies/StudyMate 폴더에도 저장돼요."
+                android:textColor="@color/ink_secondary"
+                android:textSize="13sp" />
         </LinearLayout>
-
-        <Button
-            android:id="@+id/btnStart"
-            android:layout_width="match_parent"
-            android:layout_height="68dp"
-            android:layout_marginTop="18dp"
-            android:text="공부 시작하기"
-            android:textSize="20sp" />
-
-        <Button
-            android:id="@+id/btnSettings"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="설정 (목표 시간 · 자세 기준 · 카메라)" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="최근 기록"
-            android:textColor="#212121"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <LinearLayout
-            android:id="@+id/historyContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/card_bg"
-            android:orientation="vertical"
-            android:padding="16dp" />
-
-        <Button
-            android:id="@+id/btnClear"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:text="기록 모두 지우기" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:lineSpacingExtra="4dp"
-            android:text="사용 팁\n• 측면 모드: 휴대폰을 책상 옆에 세워 귀·어깨·코가 옆모습으로 보이게 놓아요.\n• 공부 화면에서 바른 자세일 때 '기준 잡기'를 누르면 그 자세를 기준으로 경고해요.\n• 타임랩스 영상은 갤러리의 Movies/StudyMate 폴더에 저장돼요.\n• 영상과 기록은 이 휴대폰 안에만 저장돼요."
-            android:textColor="#757575"
-            android:textSize="13sp" />
     </LinearLayout>
 </ScrollView>

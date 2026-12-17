@@ -66,7 +66,7 @@ class PoseOverlayView(context: Context, attrs: AttributeSet?) : View(context, at
             return PointF(x, y)
         }
 
-        val color = if (bad) Color.rgb(255, 82, 82) else Color.rgb(105, 240, 174)
+        val color = if (bad) Color.rgb(255, 56, 92) else Color.rgb(0, 166, 153)
         linePaint.color = color
         dotPaint.color = color
 
