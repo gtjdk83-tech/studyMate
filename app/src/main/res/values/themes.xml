@@ -227,4 +227,45 @@
         <item name="android:layout_marginStart">18dp</item>
         <item name="android:background">@color/divider</item>
     </style>
+    <!-- 공부 화면 오른쪽 아래 층층 버튼 -->
+    <style name="Widget.StudyMate.Button.Stack" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">156dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="backgroundTint">#EBFFFFFF</item>
+        <item name="strokeColor">@color/ink</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="iconTint">@color/ink</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconPadding">8dp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="rippleColor">#1F222222</item>
+    </style>
+
+    <style name="Widget.StudyMate.Button.StackPrimary" parent="Widget.Material3.Button">
+        <item name="android:layout_width">156dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="backgroundTint">@color/rausch</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="iconTint">#FFFFFF</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconSize">16dp</item>
+        <item name="iconPadding">8dp</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
 </resources>

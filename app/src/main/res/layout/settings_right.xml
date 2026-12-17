@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- 목표·측정 -->
+    <TextView
+        style="@style/SettingSection"
+        android:layout_marginTop="20dp"
+        android:text="목표와 측정" />
+
+    <LinearLayout style="@style/SettingCard">
+
+        <LinearLayout style="@style/SettingRow">
+            <LinearLayout style="@style/SettingTexts">
+                <TextView style="@style/SettingLabel" android:text="하루 목표 (분)" />
+                <TextView style="@style/SettingHint" android:text="120분이면 2시간이에요" />
+            </LinearLayout>
+            <EditText android:id="@+id/etGoal" style="@style/SettingNumber" />
+        </LinearLayout>
+
+        <View style="@style/SettingDivider" />
+
+        <LinearLayout style="@style/SettingRow">
+            <LinearLayout style="@style/SettingTexts">
+                <TextView style="@style/SettingLabel" android:text="카운트다운 (초)" />
+                <TextView style="@style/SettingHint" android:text="시작·기준 잡기 전에 자리 잡을 시간" />
+            </LinearLayout>
+            <EditText android:id="@+id/etCountdown" style="@style/SettingNumber" />
+        </LinearLayout>
+
+        <View style="@style/SettingDivider" />
+
+        <LinearLayout style="@style/SettingRow">
+            <LinearLayout style="@style/SettingTexts">
+                <TextView style="@style/SettingLabel" android:text="시간 멈춤 판단 (초)" />
+                <TextView style="@style/SettingHint" android:text="사람이 이만큼 안 보이면 시간이 멈춰요" />
+            </LinearLayout>
+            <EditText android:id="@+id/etGrace" style="@style/SettingNumber" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 자세 기준 -->
+    <TextView
+        style="@style/SettingSection"
+        android:text="자세 기준" />
+
+    <TextView
+        style="@style/Text.Caption"
+        android:text="공부 화면의 '기준 잡기'를 누르면 자동으로 맞춰져요" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tips"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="96dp"
+                android:contentDescription="바른 자세"
+                android:scaleType="fitCenter"
+                android:src="@drawable/img_posture_good" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="바른 자세"
+                android:textColor="@color/babu"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tips"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="96dp"
+                android:contentDescription="경고하는 자세"
+                android:scaleType="fitCenter"
+                android:src="@drawable/img_posture_bad" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="이러면 경고해요"
+                android:textColor="@color/rausch_dark"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout style="@style/SettingCard">
+
+        <LinearLayout style="@style/SettingRow">
+            <LinearLayout style="@style/SettingTexts">
+                <TextView style="@style/SettingLabel" android:text="측면 · 목 기울기 (°)" />
+                <TextView style="@style/SettingHint" android:text="작을수록 엄격해요" />
+            </LinearLayout>
+            <EditText android:id="@+id/etNeckSide" style="@style/SettingNumber" />
+        </LinearLayout>
+
+        <View style="@style/SettingDivider" />
+
+        <LinearLayout style="@style/SettingRow">
+            <LinearLayout style="@style/SettingTexts">
+                <TextView style="@style/SettingLabel" android:text="측면 · 고개 숙임 (°)" />
+                <TextView style="@style/SettingHint" android:text="책에 머리를 박으면 커져요" />
+            </LinearLayout>
+            <EditText android:id="@+id/etHeadSide" style="@style/SettingNumber" />
+        </LinearLayout>
+
+        <View style="@style/SettingDivider" />
+
+        <LinearLayout style="@style/SettingRow">
+            <LinearLayout style="@style/SettingTexts">
+                <TextView style="@style/SettingLabel" android:text="45도 · 목 기울기 (°)" />
+            </LinearLayout>
+            <EditText android:id="@+id/etNeckDiag" style="@style/SettingNumber" />
+        </LinearLayout>
+
+        <View style="@style/SettingDivider" />
+
+        <LinearLayout style="@style/SettingRow">
+            <LinearLayout style="@style/SettingTexts">
+                <TextView style="@style/SettingLabel" android:text="45도 · 고개 숙임 (°)" />
+            </LinearLayout>
+            <EditText android:id="@+id/etHeadDiag" style="@style/SettingNumber" />
+        </LinearLayout>
+
+        <View style="@style/SettingDivider" />
+
+        <LinearLayout style="@style/SettingRow">
+            <LinearLayout style="@style/SettingTexts">
+                <TextView style="@style/SettingLabel" android:text="정면 · 머리 높이 최소" />
+                <TextView style="@style/SettingHint" android:text="클수록 엄격해요" />
+            </LinearLayout>
+            <EditText android:id="@+id/etFrontHeight" style="@style/SettingNumber" />
+        </LinearLayout>
+
+        <View style="@style/SettingDivider" />
+
+        <LinearLayout style="@style/SettingRow">
+            <LinearLayout style="@style/SettingTexts">
+                <TextView style="@style/SettingLabel" android:text="정면 · 어깨 기울기 (°)" />
+            </LinearLayout>
+            <EditText android:id="@+id/etTilt" style="@style/SettingNumber" />
+        </LinearLayout>
+
+        <View style="@style/SettingDivider" />
+
+        <LinearLayout style="@style/SettingRow">
+            <LinearLayout style="@style/SettingTexts">
+                <TextView style="@style/SettingLabel" android:text="경고까지 기다림 (초)" />
+                <TextView style="@style/SettingHint" android:text="나쁜 자세가 이만큼 이어지면 울려요" />
+            </LinearLayout>
+            <EditText android:id="@+id/etWarnDelay" style="@style/SettingNumber" />
+        </LinearLayout>
+
+        <View style="@style/SettingDivider" />
+
+        <LinearLayout style="@style/SettingRow">
+            <LinearLayout style="@style/SettingTexts">
+                <TextView style="@style/SettingLabel" android:text="소리" />
+                <TextView style="@style/SettingHint" android:text="경고음·카운트다운 (알람 음량)" />
+            </LinearLayout>
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swSound"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 타임랩스 -->
+    <TextView
+        style="@style/SettingSection"
+        android:text="타임랩스" />
+
+    <LinearLayout style="@style/SettingCard">
+
+        <LinearLayout style="@style/SettingRow">
+            <LinearLayout style="@style/SettingTexts">
+                <TextView style="@style/SettingLabel" android:text="공부 모습 촬영" />
+                <TextView style="@style/SettingHint" android:text="자리를 비운 동안은 찍지 않아요" />
+            </LinearLayout>
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swTimelapse"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <View style="@style/SettingDivider" />
+
+        <LinearLayout style="@style/SettingRow">
+            <LinearLayout style="@style/SettingTexts">
+                <TextView style="@style/SettingLabel" android:text="촬영 간격 (초)" />
+                <TextView style="@style/SettingHint" android:text="5초면 1시간이 약 72초 영상이 돼요" />
+            </LinearLayout>
+            <EditText android:id="@+id/etInterval" style="@style/SettingNumber" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnReset"
+        style="@style/Widget.StudyMate.Button.Text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        android:text="기본값으로 되돌리기" />
+</LinearLayout>

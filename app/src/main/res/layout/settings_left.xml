@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- 자세 모드 -->
+    <TextView
+        style="@style/SettingSection"
+        android:layout_marginTop="20dp"
+        android:text="카메라를 어디에 둘까요?" />
+
+    <TextView
+        style="@style/Text.Caption"
+        android:text="모드마다 자세 기준이 따로 저장돼요" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/cardSide"
+            style="@style/SelectCard"
+            android:layout_marginEnd="8dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="78dp"
+                android:contentDescription="측면 배치"
+                android:scaleType="fitCenter"
+                android:src="@drawable/img_mode_side" />
+
+            <TextView style="@style/SelectTitle" android:text="측면" />
+            <TextView style="@style/SelectSub" android:text="거북목이 잘 보여요" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/cardDiag"
+            style="@style/SelectCard"
+            android:layout_marginEnd="8dp">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="78dp"
+                android:contentDescription="45도 배치"
+                android:scaleType="fitCenter"
+                android:src="@drawable/img_mode_diag" />
+
+            <TextView style="@style/SelectTitle" android:text="45도" />
+            <TextView style="@style/SelectSub" android:text="비스듬한 앞쪽" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/cardFront"
+            style="@style/SelectCard">
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="78dp"
+                android:contentDescription="정면 배치"
+                android:scaleType="fitCenter"
+                android:src="@drawable/img_mode_front" />
+
+            <TextView style="@style/SelectTitle" android:text="정면" />
+            <TextView style="@style/SelectSub" android:text="기울어짐이 잘 보여요" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 카메라 -->
+    <TextView
+        style="@style/SettingSection"
+        android:text="어느 카메라를 쓸까요?" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/cardCamFront"
+            style="@style/SelectCard"
+            android:layout_marginEnd="8dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp">
+
+            <TextView style="@style/SelectTitle" android:layout_marginTop="0dp" android:text="전면 카메라" />
+            <TextView style="@style/SelectSub" android:text="화면을 보면서 쓸 때" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/cardCamBack"
+            style="@style/SelectCard"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp">
+
+            <TextView style="@style/SelectTitle" android:layout_marginTop="0dp" android:text="후면 카메라" />
+            <TextView style="@style/SelectSub" android:text="화질이 더 좋아요" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        style="@style/Text.Caption"
+        android:layout_marginTop="8dp"
+        android:text="화면 방향은 기기의 자동 회전을 따라요 (가로·세로 모두 가능)" />
+
+    <!-- 공부 화면 표시 -->
+    <TextView
+        style="@style/SettingSection"
+        android:text="공부 화면" />
+
+    <TextView
+        style="@style/Text.Caption"
+        android:text="학생에게 보일 정보를 고를 수 있어요. 기본은 꼭 필요한 것만 보여요." />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/card_bg"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/rowDisplay"
+            style="@style/ListRow">
+
+            <LinearLayout style="@style/SettingTexts">
+                <TextView style="@style/ListTitle" android:text="공부 화면에 보일 것" />
+                <TextView
+                    android:id="@+id/tvDisplaySummary"
+                    style="@style/SettingHint" />
+            </LinearLayout>
+
+            <ImageView style="@style/ListChevron" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

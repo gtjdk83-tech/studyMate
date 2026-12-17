@@ -88,17 +88,17 @@ class Prefs(context: Context) {
         get() = getB("coverScreen", false)
         set(v) = putB("coverScreen", v)
 
-    // ----- 공부 화면에 보일 것 (기본: 꼭 필요한 것만) -----
+    // ----- 공부 화면에 보일 것 (기본: 타이머·자세선·기준 잡기·경고 화면) -----
 
     /** 자세 선(귀·어깨·코를 잇는 선) */
     var showGuide: Boolean
-        get() = getB("show_guide", false)
-        set(v) = putB("show_guide", v)
+        get() = getB("show_guide2", true)
+        set(v) = putB("show_guide2", v)
 
     /** 공부 시간 타이머 */
     var showTimer: Boolean
-        get() = getB("show_timer", false)
-        set(v) = putB("show_timer", v)
+        get() = getB("show_timer2", true)
+        set(v) = putB("show_timer2", v)
 
     /** 오늘 목표 진행률 */
     var showGoal: Boolean
@@ -117,8 +117,8 @@ class Prefs(context: Context) {
 
     /** 기준 잡기 버튼 */
     var showCalibrateButton: Boolean
-        get() = getB("show_calibrate_btn", false)
-        set(v) = putB("show_calibrate_btn", v)
+        get() = getB("show_calibrate_btn2", true)
+        set(v) = putB("show_calibrate_btn2", v)
 
     /** 자세 경고 카드·빨간 테두리 (경고음과 별개) */
     var showWarningCard: Boolean

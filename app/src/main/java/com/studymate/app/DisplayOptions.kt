@@ -35,8 +35,8 @@ object DisplayOptions {
         Item("경고 화면", { it.showWarningCard }, { p, v -> p.showWarningCard = v })
     )
 
-    /** 꼭 필요한 것만 (기본값) */
-    private val minimal = setOf("경고 화면")
+    /** 기본값 */
+    private val defaults = setOf("타이머", "자세선", "기준 잡기 버튼", "경고 화면")
 
     /**
      * @param onCalibrate 공부 화면에서 열었을 때만 넘김 → '지금 기준 잡기' 버튼이 생김
@@ -114,8 +114,8 @@ object DisplayOptions {
             isAllCaps = false
             setOnClickListener { action() }
         }
-        quick.addView(quickButton("꼭 필요한 것만") {
-            items.forEachIndexed { i, item -> chips[i].isChecked = item.label in minimal }
+        quick.addView(quickButton("기본으로") {
+            items.forEachIndexed { i, item -> chips[i].isChecked = item.label in defaults }
         })
         quick.addView(quickButton("모두 보기") {
             chips.forEach { it.isChecked = true }

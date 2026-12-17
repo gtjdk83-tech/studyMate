@@ -40,6 +40,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.mlkit.vision.common.InputImage
@@ -91,7 +92,7 @@ class StudyActivity : AppCompatActivity() {
     private var warningAnim: ObjectAnimator? = null
     private var warningShown = false
     private var lastGoalPct = -1
-    private lateinit var btnCover: Button
+    private lateinit var btnCover: MaterialButton
     private lateinit var btnCalibrate: Button
 
     // 설정값
@@ -251,6 +252,7 @@ class StudyActivity : AppCompatActivity() {
     private fun applyToggles() {
         coverView.visibility = if (coverOn) View.VISIBLE else View.GONE
         btnCover.text = if (coverOn) "화면 보이기" else "화면 가리기"
+        btnCover.setIconResource(if (coverOn) R.drawable.ic_eye else R.drawable.ic_eye_off)
         fun vis(on: Boolean) = if (on) View.VISIBLE else View.GONE
         overlay.visibility = if (prefs.showGuide) View.VISIBLE else View.INVISIBLE
         tvTimer.visibility = vis(prefs.showTimer)

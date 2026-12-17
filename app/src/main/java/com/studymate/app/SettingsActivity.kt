@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.EditText
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -46,12 +47,12 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.rowDisplay).setOnClickListener {
             DisplayOptions.show(this, prefs) { updateDisplaySummary() }
         }
-        findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
-        findViewById<View>(R.id.btnSave).setOnClickListener {
-            save()
-            Toast.makeText(this, "저장했어요", Toast.LENGTH_SHORT).show()
-            finish()
-        }
+        // 저장 버튼, 화면의 뒤로 버튼, 기기의 뒤로 가기 모두 저장하고 나감
+        findViewById<View>(R.id.btnSave).setOnClickListener { saveAndClose() }
+        findViewById<View>(R.id.btnBack).setOnClickListener { saveAndClose() }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { saveAndClose() }
+        })
         findViewById<View>(R.id.btnReset).setOnClickListener {
             MaterialAlertDialogBuilder(this)
                 .setTitle("기본값으로 되돌릴까요?")
@@ -63,6 +64,12 @@ class SettingsActivity : AppCompatActivity() {
                 .setNegativeButton("취소", null)
                 .show()
         }
+    }
+
+    private fun saveAndClose() {
+        save()
+        Toast.makeText(this, "저장했어요", Toast.LENGTH_SHORT).show()
+        finish()
     }
 
     private fun updateSelection() {
