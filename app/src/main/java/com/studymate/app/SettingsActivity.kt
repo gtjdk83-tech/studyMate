@@ -43,6 +43,9 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<View>(R.id.cardCamFront).setOnClickListener { frontCamera = true; updateSelection() }
         findViewById<View>(R.id.cardCamBack).setOnClickListener { frontCamera = false; updateSelection() }
 
+        findViewById<View>(R.id.rowDisplay).setOnClickListener {
+            DisplayOptions.show(this, prefs) { updateDisplaySummary() }
+        }
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
         findViewById<View>(R.id.btnSave).setOnClickListener {
             save()
@@ -74,7 +77,23 @@ class SettingsActivity : AppCompatActivity() {
         )
     }
 
+    /** '타이머 · 경고 화면'처럼 지금 켜진 항목 요약 */
+    private fun updateDisplaySummary() {
+        val on = listOfNotNull(
+            "타이머".takeIf { prefs.showTimer },
+            "목표 진행률".takeIf { prefs.showGoal },
+            "자세 수치".takeIf { prefs.showPostureInfo },
+            "자세선".takeIf { prefs.showGuide },
+            "촬영 장수".takeIf { prefs.showShotCount },
+            "기준 잡기 버튼".takeIf { prefs.showCalibrateButton },
+            "경고 화면".takeIf { prefs.showWarningCard }
+        )
+        findViewById<android.widget.TextView>(R.id.tvDisplaySummary).text =
+            if (on.isEmpty()) "'공부 중' 표시와 버튼만 보여요" else "켜짐: " + on.joinToString(" · ")
+    }
+
     private fun bind() {
+        updateDisplaySummary()
         selectedMode = prefs.mode
         frontCamera = prefs.useFrontCamera
         updateSelection()

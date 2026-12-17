@@ -92,7 +92,7 @@ class StudyActivity : AppCompatActivity() {
     private var warningShown = false
     private var lastGoalPct = -1
     private lateinit var btnCover: Button
-    private lateinit var btnGuide: Button
+    private lateinit var btnCalibrate: Button
 
     // 설정값
     private var mode = PostureMode.SIDE
@@ -103,7 +103,6 @@ class StudyActivity : AppCompatActivity() {
     private var soundOn = true
     private var goalMs = 0L
     private var coverOn = false
-    private var guideOn = true
 
     // 측정 상태 (메인 스레드에서만 변경)
     @Volatile private var running = false
@@ -192,7 +191,7 @@ class StudyActivity : AppCompatActivity() {
         statusDot = findViewById(R.id.statusDot)
         confetti = findViewById(R.id.confetti)
         btnCover = findViewById(R.id.btnCover)
-        btnGuide = findViewById(R.id.btnGuide)
+        btnCalibrate = findViewById(R.id.btnCalibrate)
 
         mode = prefs.mode
         useFrontCamera = prefs.useFrontCamera
@@ -202,7 +201,6 @@ class StudyActivity : AppCompatActivity() {
         soundOn = prefs.soundOn
         goalMs = prefs.goalMinutes * 60_000L
         coverOn = prefs.coverScreen
-        guideOn = prefs.showGuide
         timelapseIntervalMs = prefs.timelapseInterval.coerceAtLeast(1) * 1000L
 
         evaluator = PoseEvaluator(prefs)
@@ -219,24 +217,25 @@ class StudyActivity : AppCompatActivity() {
             prefs.coverScreen = coverOn
             applyToggles()
         }
-        btnGuide.setOnClickListener {
-            guideOn = !guideOn
-            prefs.showGuide = guideOn
-            applyToggles()
+        findViewById<View>(R.id.btnDisplay).setOnClickListener {
+            DisplayOptions.show(this, prefs, onCalibrate = { requestCalibrate() }) { applyToggles() }
         }
         findViewById<Button>(R.id.btnStop).setOnClickListener { confirmStop() }
-        findViewById<Button>(R.id.btnCalibrate).setOnClickListener { requestCalibrate() }
+        btnCalibrate.setOnClickListener { requestCalibrate() }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { confirmStop() }
         })
         applyToggles()
 
         tvStatus.text = "${PostureMode.label(mode)} 모드 · 준비 중"
-        tvPosture.text = when (mode) {
-            PostureMode.FRONT -> "얼굴과 양쪽 어깨가 보이게 놓아 주세요"
-            PostureMode.DIAG -> "45도 비스듬히, 귀·어깨·코가 보이게 놓아 주세요"
-            else -> "옆에서 귀·어깨·코가 보이게 놓아 주세요"
-        }
+        showPostureText(
+            when (mode) {
+                PostureMode.FRONT -> "얼굴과 양쪽 어깨가 보이게 놓아 주세요"
+                PostureMode.DIAG -> "45도 비스듬히, 귀·어깨·코가 보이게 놓아 주세요"
+                else -> "옆에서 귀·어깨·코가 보이게 놓아 주세요"
+            },
+            false
+        )
 
         displayManager = getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
         displayManager.registerDisplayListener(displayListener, handler)
@@ -248,12 +247,24 @@ class StudyActivity : AppCompatActivity() {
 
     // ---------------- 화면 가리기 / 자세선 ----------------
 
+    /** 화면 가리기와 '공부 화면에 보일 것' 설정을 화면에 반영 */
     private fun applyToggles() {
         coverView.visibility = if (coverOn) View.VISIBLE else View.GONE
         btnCover.text = if (coverOn) "화면 보이기" else "화면 가리기"
-        overlay.visibility = if (guideOn) View.VISIBLE else View.INVISIBLE
-        btnGuide.text = if (guideOn) "자세선 숨기기" else "자세선 보이기"
-        if (!guideOn) tvPosture.text = "자세 표시 꺼짐 · 경고음은 그대로 울려요"
+        fun vis(on: Boolean) = if (on) View.VISIBLE else View.GONE
+        overlay.visibility = if (prefs.showGuide) View.VISIBLE else View.INVISIBLE
+        tvTimer.visibility = vis(prefs.showTimer)
+        tvGoal.visibility = vis(prefs.showGoal)
+        goalBar.visibility = vis(prefs.showGoal)
+        tvTimelapse.visibility = vis(timelapse != null && prefs.showShotCount)
+        btnCalibrate.visibility = vis(prefs.showCalibrateButton)
+        if (!prefs.showPostureInfo) tvPosture.visibility = View.GONE
+        if (!prefs.showWarningCard && warningShown) {
+            warningAnim?.cancel()
+            warningAnim = null
+            warningCard.visibility = View.GONE
+            warningBorder.visibility = View.GONE
+        }
     }
 
     // ---------------- 카메라 ----------------
@@ -414,7 +425,7 @@ class StudyActivity : AppCompatActivity() {
         goalNotified = goalMs > 0 && todayBeforeMs >= goalMs
         if (prefs.timelapseOn) {
             timelapse = TimelapseRecorder(this, sessionStart)
-            tvTimelapse.visibility = View.VISIBLE
+            tvTimelapse.visibility = if (prefs.showShotCount) View.VISIBLE else View.GONE
             lastCapture = now - timelapseIntervalMs + 1000 // 첫 장은 1초 뒤
         }
         if (soundOn) toneGen?.startTone(ToneGenerator.TONE_PROP_ACK, 300)
@@ -494,14 +505,20 @@ class StudyActivity : AppCompatActivity() {
         }
 
         if (r.present) {
-            if (guideOn) {
-                tvPosture.text = r.message
-                tvPosture.setTextColor(postureColor(r.bad))
-            } else {
-                tvPosture.text = if (r.bad) "⚠ 자세를 바르게 해 주세요" else "자세 표시 꺼짐 · 경고음은 그대로 울려요"
-                tvPosture.setTextColor(postureColor(r.bad))
+            when {
+                // 자세 수치를 켠 경우: 각도까지 모두 표시
+                prefs.showPostureInfo -> showPostureText(r.message, r.bad)
+                // 수치는 꺼도 '카메라를 옮겨 주세요' 같은 꼭 필요한 안내는 표시
+                !r.measured -> showPostureText(r.message, false)
+                else -> tvPosture.visibility = View.GONE
             }
         }
+    }
+
+    private fun showPostureText(text: String, bad: Boolean) {
+        tvPosture.text = text
+        tvPosture.setTextColor(postureColor(bad))
+        tvPosture.visibility = View.VISIBLE
     }
 
     private fun postureColor(bad: Boolean) =
@@ -516,7 +533,7 @@ class StudyActivity : AppCompatActivity() {
     private fun setWarning(on: Boolean) {
         if (on == warningShown) return
         warningShown = on
-        if (on) {
+        if (on && prefs.showWarningCard) {
             warningCard.visibility = View.VISIBLE
             warningBorder.visibility = View.VISIBLE
             Anim.pop(warningCard)
@@ -588,8 +605,8 @@ class StudyActivity : AppCompatActivity() {
             lastSeen == 0L -> setStatus("카메라 앞에 앉으면 시작돼요", R.color.ink_tertiary)
             else -> {
                 setStatus("자리 비움 · 시간 멈춤", R.color.amber)
-                tvPosture.text = "자리로 돌아오면 다시 측정해요"
-                tvPosture.setTextColor(postureColor(false))
+                if (prefs.showPostureInfo) showPostureText("자리로 돌아오면 다시 측정해요", false)
+                else tvPosture.visibility = View.GONE
                 overlay.update(null, 0, 0, false, false)
             }
         }

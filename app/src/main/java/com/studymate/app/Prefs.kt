@@ -88,10 +88,42 @@ class Prefs(context: Context) {
         get() = getB("coverScreen", false)
         set(v) = putB("coverScreen", v)
 
-    /** 공부 화면: 자세 선·각도 표시 */
+    // ----- 공부 화면에 보일 것 (기본: 꼭 필요한 것만) -----
+
+    /** 자세 선(귀·어깨·코를 잇는 선) */
     var showGuide: Boolean
-        get() = getB("showGuide", true)
-        set(v) = putB("showGuide", v)
+        get() = getB("show_guide", false)
+        set(v) = putB("show_guide", v)
+
+    /** 공부 시간 타이머 */
+    var showTimer: Boolean
+        get() = getB("show_timer", false)
+        set(v) = putB("show_timer", v)
+
+    /** 오늘 목표 진행률 */
+    var showGoal: Boolean
+        get() = getB("show_goal", false)
+        set(v) = putB("show_goal", v)
+
+    /** 목 기울기·고개 숙임 같은 자세 수치 */
+    var showPostureInfo: Boolean
+        get() = getB("show_posture_info", false)
+        set(v) = putB("show_posture_info", v)
+
+    /** 타임랩스 촬영 장수 */
+    var showShotCount: Boolean
+        get() = getB("show_shot_count", false)
+        set(v) = putB("show_shot_count", v)
+
+    /** 기준 잡기 버튼 */
+    var showCalibrateButton: Boolean
+        get() = getB("show_calibrate_btn", false)
+        set(v) = putB("show_calibrate_btn", v)
+
+    /** 자세 경고 카드·빨간 테두리 (경고음과 별개) */
+    var showWarningCard: Boolean
+        get() = getB("show_warning_card", true)
+        set(v) = putB("show_warning_card", v)
 
     fun resetToDefaults() {
         sp.edit().clear().apply()

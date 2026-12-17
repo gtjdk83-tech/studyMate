@@ -116,9 +116,21 @@
                 android:id="@+id/tvTimelapse"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
                 android:textColor="@color/ink_secondary"
                 android:textSize="12sp"
                 android:visibility="gone" />
+
+            <!-- 화면에 보일 것 고르기 -->
+            <ImageButton
+                android:id="@+id/btnDisplay"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_round_btn"
+                android:contentDescription="화면에 보일 것 고르기"
+                android:padding="7dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_tune" />
         </LinearLayout>
 
         <TextView
@@ -271,6 +283,7 @@
             android:id="@+id/tvPosture"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
             android:lineSpacingExtra="2dp"
             android:textColor="@color/ink"
             android:textSize="14sp" />
@@ -278,32 +291,16 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
             android:orientation="horizontal">
 
             <Button
                 android:id="@+id/btnCover"
-                style="@style/Widget.StudyMate.Button.Chip"
+                style="@style/Widget.StudyMate.Button.Outlined"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:text="화면 가리기" />
-
-            <Button
-                android:id="@+id/btnGuide"
-                style="@style/Widget.StudyMate.Button.Chip"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="자세선 숨기기" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:orientation="horizontal">
 
             <Button
                 android:id="@+id/btnCalibrate"
@@ -312,7 +309,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:text="기준 잡기" />
+                android:text="기준 잡기"
+                android:visibility="gone" />
 
             <Button
                 android:id="@+id/btnStop"

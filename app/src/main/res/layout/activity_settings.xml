@@ -150,6 +150,37 @@
                 android:layout_marginTop="8dp"
                 android:text="화면 방향은 기기의 자동 회전을 따라요 (가로·세로 모두 가능)" />
 
+            <!-- 공부 화면 표시 -->
+            <TextView
+                style="@style/SettingSection"
+                android:text="공부 화면" />
+
+            <TextView
+                style="@style/Text.Caption"
+                android:text="학생에게 보일 정보를 고를 수 있어요. 기본은 꼭 필요한 것만 보여요." />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card_bg"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/rowDisplay"
+                    style="@style/ListRow">
+
+                    <LinearLayout style="@style/SettingTexts">
+                        <TextView style="@style/ListTitle" android:text="공부 화면에 보일 것" />
+                        <TextView
+                            android:id="@+id/tvDisplaySummary"
+                            style="@style/SettingHint" />
+                    </LinearLayout>
+
+                    <ImageView style="@style/ListChevron" />
+                </LinearLayout>
+            </LinearLayout>
+
             <!-- 목표·측정 -->
             <TextView
                 style="@style/SettingSection"
