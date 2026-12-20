@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0E1218</color>
+    <color name="panel">#161C26</color>
+    <color name="surface">#1E2633</color>
+    <color name="primary">#4F8CFF</color>
+    <color name="onPrimary">#FFFFFF</color>
+    <color name="onSurface">#E6EDF3</color>
+    <color name="onSurfaceVariant">#9AA7B8</color>
+    <color name="outline">#33415C</color>
+    <color name="track">#263042</color>
+    <color name="statusIdle">#475569</color>
+    <color name="statusStudy">#16A34A</color>
+    <color name="statusPause">#D97706</color>
+    <color name="statusDone">#E11D48</color>
+</resources>
