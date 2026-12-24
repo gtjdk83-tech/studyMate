@@ -22,17 +22,19 @@ object DisplayOptions {
     private class Item(
         val label: String,
         val get: (Prefs) -> Boolean,
-        val set: (Prefs, Boolean) -> Unit
+        val set: (Prefs, Boolean) -> Unit,
+        /** 자세 알림을 켰을 때만 보이는 항목 */
+        val posture: Boolean = false
     )
 
-    private val items = listOf(
+    private val allItems = listOf(
         Item("타이머", { it.showTimer }, { p, v -> p.showTimer = v }),
         Item("목표 진행률", { it.showGoal }, { p, v -> p.showGoal = v }),
-        Item("자세 수치", { it.showPostureInfo }, { p, v -> p.showPostureInfo = v }),
-        Item("자세선", { it.showGuide }, { p, v -> p.showGuide = v }),
+        Item("자세 수치", { it.showPostureInfo }, { p, v -> p.showPostureInfo = v }, posture = true),
+        Item("자세선", { it.showGuide }, { p, v -> p.showGuide = v }, posture = true),
         Item("촬영 장수", { it.showShotCount }, { p, v -> p.showShotCount = v }),
-        Item("기준 잡기 버튼", { it.showCalibrateButton }, { p, v -> p.showCalibrateButton = v }),
-        Item("경고 화면", { it.showWarningCard }, { p, v -> p.showWarningCard = v })
+        Item("기준 잡기 버튼", { it.showCalibrateButton }, { p, v -> p.showCalibrateButton = v }, posture = true),
+        Item("경고 화면", { it.showWarningCard }, { p, v -> p.showWarningCard = v }, posture = true)
     )
 
     /** 기본값 */
@@ -49,6 +51,7 @@ object DisplayOptions {
         onChanged: () -> Unit = {}
     ) {
         val ctx = activity
+        val items = allItems.filter { !it.posture || prefs.postureEnabled }
         val d = ctx.resources.displayMetrics.density
         fun dp(v: Int) = (v * d).toInt()
         val ink = ContextCompat.getColor(ctx, R.color.ink)
@@ -67,7 +70,8 @@ object DisplayOptions {
             setTextColor(ink)
         })
         root.addView(TextView(ctx).apply {
-            text = "누르면 불이 들어온 항목만 화면에 보여요.\n'공부 중' 표시, 화면 가리기, 공부 마치기는 항상 보여요. 경고음은 설정을 따라요."
+            text = "누르면 불이 들어온 항목만 화면에 보여요.\n'공부 중' 표시, 잠시 멈춤, 화면 가리기, 공부 마치기는 항상 보여요." +
+                if (prefs.postureEnabled) "" else "\n자세 관련 항목은 설정에서 '자세 알림'을 켜면 나타나요."
             textSize = 13f
             setTextColor(sub)
             setLineSpacing(0f, 1.2f)
@@ -122,7 +126,7 @@ object DisplayOptions {
         })
         root.addView(quick)
 
-        if (onCalibrate != null) {
+        if (onCalibrate != null && prefs.postureEnabled) {
             root.addView(MaterialButton(ctx, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
                 text = "지금 기준 잡기 (${maxOf(3, prefs.countdownSeconds)}초 뒤)"
                 setTextColor(ink)

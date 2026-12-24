@@ -107,6 +107,13 @@ class StudyActivity : AppCompatActivity() {
 
     // 측정 상태 (메인 스레드에서만 변경)
     @Volatile private var running = false
+    private var postureOn = false
+
+    // 잠시 멈춤 (설명 듣기, 간식 등)
+    private var paused = false
+    private var pauseStart = 0L
+    private var breakMs = 0L
+    private lateinit var btnPause: MaterialButton
     private var sessionStart = 0L
     private var studyMs = 0L
     private var badMs = 0L
@@ -193,8 +200,10 @@ class StudyActivity : AppCompatActivity() {
         confetti = findViewById(R.id.confetti)
         btnCover = findViewById(R.id.btnCover)
         btnCalibrate = findViewById(R.id.btnCalibrate)
+        btnPause = findViewById(R.id.btnPause)
 
         mode = prefs.mode
+        postureOn = prefs.postureEnabled
         useFrontCamera = prefs.useFrontCamera
         graceMs = prefs.graceSeconds * 1000L
         warnDelayMs = prefs.warnDelaySeconds * 1000L
@@ -223,6 +232,7 @@ class StudyActivity : AppCompatActivity() {
         }
         findViewById<Button>(R.id.btnStop).setOnClickListener { confirmStop() }
         btnCalibrate.setOnClickListener { requestCalibrate() }
+        btnPause.setOnClickListener { togglePause() }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { confirmStop() }
         })
@@ -230,7 +240,8 @@ class StudyActivity : AppCompatActivity() {
 
         tvStatus.text = "${PostureMode.label(mode)} 모드 · 준비 중"
         showPostureText(
-            when (mode) {
+            if (!postureOn) "얼굴과 어깨가 카메라에 보이게 놓아 주세요"
+            else when (mode) {
                 PostureMode.FRONT -> "얼굴과 양쪽 어깨가 보이게 놓아 주세요"
                 PostureMode.DIAG -> "45도 비스듬히, 귀·어깨·코가 보이게 놓아 주세요"
                 else -> "옆에서 귀·어깨·코가 보이게 놓아 주세요"
@@ -254,13 +265,13 @@ class StudyActivity : AppCompatActivity() {
         btnCover.text = if (coverOn) "화면 보이기" else "화면 가리기"
         btnCover.setIconResource(if (coverOn) R.drawable.ic_eye else R.drawable.ic_eye_off)
         fun vis(on: Boolean) = if (on) View.VISIBLE else View.GONE
-        overlay.visibility = if (prefs.showGuide) View.VISIBLE else View.INVISIBLE
+        overlay.visibility = if (postureOn && prefs.showGuide) View.VISIBLE else View.INVISIBLE
         tvTimer.visibility = vis(prefs.showTimer)
         tvGoal.visibility = vis(prefs.showGoal)
         goalBar.visibility = vis(prefs.showGoal)
         tvTimelapse.visibility = vis(timelapse != null && prefs.showShotCount)
-        btnCalibrate.visibility = vis(prefs.showCalibrateButton)
-        if (!prefs.showPostureInfo) tvPosture.visibility = View.GONE
+        btnCalibrate.visibility = vis(postureOn && prefs.showCalibrateButton)
+        if (!postureOn || !prefs.showPostureInfo) tvPosture.visibility = View.GONE
         if (!prefs.showWarningCard && warningShown) {
             warningAnim?.cancel()
             warningAnim = null
@@ -414,7 +425,7 @@ class StudyActivity : AppCompatActivity() {
         if (autoHideMs > 0) handler.postDelayed(hideCenter, autoHideMs)
     }
 
-    private fun modeImage() = when (mode) {
+    private fun modeImage() = if (!postureOn) R.drawable.img_hero else when (mode) {
         PostureMode.FRONT -> R.drawable.img_mode_front
         PostureMode.DIAG -> R.drawable.img_mode_diag
         else -> R.drawable.img_mode_side
@@ -436,7 +447,33 @@ class StudyActivity : AppCompatActivity() {
 
     // ---------------- 기준 잡기 ----------------
 
+    /** 잠시 멈춤 ↔ 다시 시작. 멈춘 동안은 시간·촬영·자세 경고를 모두 멈춤 */
+    private fun togglePause() {
+        if (!running || finishing) return
+        val now = System.currentTimeMillis()
+        paused = !paused
+        lastSeen = 0L
+        badSince = 0L
+        warnedThisEpisode = false
+        setWarning(false)
+        if (paused) {
+            pauseStart = now
+            btnPause.text = "다시 시작"
+            btnPause.setIconResource(R.drawable.ic_play)
+            if (soundOn) toneGen?.startTone(ToneGenerator.TONE_PROP_BEEP2, 200)
+            showCenter("잠시 멈췄어요\n'다시 시작'을 누르면 이어서 재요", 2200, image = R.drawable.img_cover)
+        } else {
+            breakMs += now - pauseStart
+            btnPause.text = "잠시 멈춤"
+            btnPause.setIconResource(R.drawable.ic_pause)
+            if (soundOn) toneGen?.startTone(ToneGenerator.TONE_PROP_ACK, 250)
+            showCenter("다시 시작해요!", 1500)
+        }
+        updateUi(now)
+    }
+
     private fun requestCalibrate() {
+        if (!postureOn || paused) return
         if (countdownPurpose != CD_NONE || calibrating || finishing) return
         startCountdown(CD_CALIB, maxOf(3, countdownSec))
     }
@@ -477,7 +514,7 @@ class StudyActivity : AppCompatActivity() {
         overlay.update(if (r.present) pose else null, w, h, useFrontCamera, r.bad)
         if (calibrating && r.present && r.measured) calibSamples.add(r)
 
-        if (running && r.present) {
+        if (running && !paused && r.present) {
             // 사람이 연속으로 보인 시간만 더함 → 안 보이면 즉시 멈춤
             if (lastSeen > 0) {
                 val gap = now - lastSeen
@@ -489,7 +526,7 @@ class StudyActivity : AppCompatActivity() {
             lastSeen = now
         }
 
-        if (running && r.present && r.bad && !warningPaused()) {
+        if (postureOn && running && !paused && r.present && r.bad && !warningPaused()) {
             if (badSince == 0L) badSince = now
             if (now - badSince >= warnDelayMs) {
                 if (!warnedThisEpisode) {
@@ -506,7 +543,9 @@ class StudyActivity : AppCompatActivity() {
             warnedThisEpisode = false
         }
 
-        if (r.present) {
+        if (r.present && !postureOn) {
+            tvPosture.visibility = View.GONE
+        } else if (r.present) {
             when {
                 // 자세 수치를 켠 경우: 각도까지 모두 표시
                 prefs.showPostureInfo -> showPostureText(r.message, r.bad)
@@ -581,7 +620,7 @@ class StudyActivity : AppCompatActivity() {
         if (calibrating && now >= calibUntil) finishCalibration()
 
         val wasPresent = present
-        present = running && lastSeen > 0 && now - lastSeen < graceMs
+        present = running && !paused && lastSeen > 0 && now - lastSeen < graceMs
         if (wasPresent && !present) {
             badSince = 0L
             warnedThisEpisode = false
@@ -590,9 +629,9 @@ class StudyActivity : AppCompatActivity() {
         updateUi(now)
 
         val tl = timelapse
-        if (tl != null && running && present && now - lastCapture >= timelapseIntervalMs) {
+        if (tl != null && running && !paused && present && now - lastCapture >= timelapseIntervalMs) {
             lastCapture = now
-            val status = if (isWarning(now)) "자세 주의" else "바른 자세"
+            val status = if (!postureOn) "공부 중" else if (isWarning(now)) "자세 주의" else "바른 자세"
             captureLines = listOf(stampFormat.format(Date(now)), "공부 ${Fmt.hms(studyMs)} · $status")
             captureAlert = isWarning(now)
             captureRequested = true
@@ -602,12 +641,13 @@ class StudyActivity : AppCompatActivity() {
     private fun updateUi(now: Long) {
         tvTimer.text = Fmt.hms(studyMs)
         when {
-            !running -> setStatus("${PostureMode.label(mode)} 모드 · 준비 중", R.color.ink_tertiary)
+            !running -> setStatus("준비 중", R.color.ink_tertiary)
+            paused -> setStatus("잠시 멈춤 · 시간 멈춤", R.color.amber)
             present -> setStatus("공부 중", R.color.success)
             lastSeen == 0L -> setStatus("카메라 앞에 앉으면 시작돼요", R.color.ink_tertiary)
             else -> {
                 setStatus("자리 비움 · 시간 멈춤", R.color.amber)
-                if (prefs.showPostureInfo) showPostureText("자리로 돌아오면 다시 측정해요", false)
+                if (postureOn && prefs.showPostureInfo) showPostureText("자리로 돌아오면 다시 측정해요", false)
                 else tvPosture.visibility = View.GONE
                 overlay.update(null, 0, 0, false, false)
             }
@@ -666,7 +706,8 @@ class StudyActivity : AppCompatActivity() {
                 warnings = warnings,
                 goalMin = prefs.goalMinutes,
                 videoUri = videoUri?.toString(),
-                mode = mode
+                mode = mode,
+                breakMs = breakMs + if (paused) System.currentTimeMillis() - pauseStart else 0L
             )
         )
     }
@@ -740,8 +781,12 @@ class StudyActivity : AppCompatActivity() {
                     else "오늘 목표까지: ${Fmt.duration(goalMs - total)} 남음"
                 )
             }
-            appendLine("바른 자세 비율: $goodPct%")
-            appendLine("자세 경고: ${warnings}회")
+            val rest = breakMs + if (paused) System.currentTimeMillis() - pauseStart else 0L
+            if (rest >= 60_000L) appendLine("쉬는 시간: ${Fmt.duration(rest)}")
+            if (postureOn) {
+                appendLine("바른 자세 비율: $goodPct%")
+                appendLine("자세 경고: ${warnings}회")
+            }
             if (hadTimelapse) {
                 append(
                     if (uri != null) "\n타임랩스 영상이 갤러리(Movies/StudyMate)에 저장됐어요.\n첫 화면 '최근 기록'에서 눌러서 다시 볼 수 있어요."

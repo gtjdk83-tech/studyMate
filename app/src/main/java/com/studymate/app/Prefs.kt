@@ -23,6 +23,11 @@ class Prefs(context: Context) {
     private fun getB(key: String, def: Boolean) = sp.getBoolean(key, def)
     private fun putB(key: String, v: Boolean) = sp.edit().putBoolean(key, v).apply()
 
+    /** 자세 알림(베타) 사용 여부. 기본은 꺼짐 (저학년은 카메라 위치 맞추기가 어려움) */
+    var postureEnabled: Boolean
+        get() = getB("posture_enabled", false)
+        set(v) = putB("posture_enabled", v)
+
     /** 하루 목표 공부 시간(분) */
     var goalMinutes: Int
         get() = getI("goalMinutes", 120)

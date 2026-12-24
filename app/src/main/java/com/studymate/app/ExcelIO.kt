@@ -29,6 +29,9 @@ object ExcelIO {
     private const val H_BAD = "(복원용) bad_ms"
     private const val H_VIDEO = "(복원용) video"
     private const val H_MODE = "(복원용) mode"
+    private const val H_MANUAL = "(복원용) manual"
+    private const val H_BREAK = "(복원용) break_ms"
+    private const val H_MEMO = "메모"
     private const val H_WARN = "자세 경고(회)"
     private const val H_GOAL = "목표(분)"
 
@@ -56,8 +59,9 @@ object ExcelIO {
 
         val detail = mutableListOf<List<Any?>>(
             listOf(
-                "날짜", "시작", "종료", "공부 시간(분)", "바른 자세(%)", H_WARN, H_GOAL, "자세 모드", "타임랩스",
-                H_START, H_END, H_STUDY, H_BAD, H_VIDEO, H_MODE
+                "날짜", "시작", "종료", "공부 시간(분)", "쉬는 시간(분)", "입력 방식", H_MEMO,
+                "바른 자세(%)", H_WARN, H_GOAL, "자세 모드", "타임랩스",
+                H_START, H_END, H_STUDY, H_BAD, H_VIDEO, H_MODE, H_MANUAL, H_BREAK
             )
         )
         sorted.forEach { s ->
@@ -66,12 +70,16 @@ object ExcelIO {
                 timeF.format(Date(s.start)),
                 timeF.format(Date(s.end)),
                 minutes(s.studyMs),
+                minutes(s.breakMs),
+                if (s.manual) "직접 입력" else "앱 측정",
+                s.memo ?: "",
                 goodPct(s.studyMs, s.badMs),
                 s.warnings,
                 s.goalMin,
                 PostureMode.label(s.mode),
                 if (s.videoUri != null) "있음" else "없음",
-                s.start, s.end, s.studyMs, s.badMs, s.videoUri ?: "", s.mode
+                s.start, s.end, s.studyMs, s.badMs, s.videoUri ?: "", s.mode,
+                if (s.manual) 1 else 0, s.breakMs
             ))
         }
 
@@ -192,6 +200,9 @@ object ExcelIO {
             val cMode = header[H_MODE]
             val cWarn = header[H_WARN]
             val cGoal = header[H_GOAL]
+            val cManual = header[H_MANUAL]
+            val cBreak = header[H_BREAK]
+            val cMemo = header[H_MEMO]
             return rows.drop(headerIndex + 1).mapNotNull { row ->
                 fun num(c: String?): Long? = c?.let { row[it]?.trim()?.toDoubleOrNull()?.toLong() }
                 val start = num(cStart) ?: return@mapNotNull null
@@ -203,7 +214,10 @@ object ExcelIO {
                     warnings = (num(cWarn) ?: 0L).toInt(),
                     goalMin = (num(cGoal) ?: 120L).toInt(),
                     videoUri = cVideo?.let { row[it]?.trim() }?.ifEmpty { null },
-                    mode = (num(cMode) ?: 0L).toInt()
+                    mode = (num(cMode) ?: 0L).toInt(),
+                    manual = (num(cManual) ?: 0L) == 1L,
+                    memo = cMemo?.let { row[it]?.trim() }?.ifEmpty { null },
+                    breakMs = num(cBreak) ?: 0L
                 )
             }
         }

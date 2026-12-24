@@ -5,67 +5,103 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <!-- 자세 모드 -->
+    <!-- 자세 알림 (베타) 켜기 -->
     <TextView
         style="@style/SettingSection"
         android:layout_marginTop="20dp"
-        android:text="카메라를 어디에 둘까요?" />
-
-    <TextView
-        style="@style/Text.Caption"
-        android:text="모드마다 자세 기준이 따로 저장돼요" />
+        android:text="자세 알림 (베타)" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:orientation="horizontal">
+        android:background="@drawable/card_bg"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp">
 
-        <LinearLayout
-            android:id="@+id/cardSide"
-            style="@style/SelectCard"
-            android:layout_marginEnd="8dp">
-
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="78dp"
-                android:contentDescription="측면 배치"
-                android:scaleType="fitCenter"
-                android:src="@drawable/img_mode_side" />
-
-            <TextView style="@style/SelectTitle" android:text="측면" />
-            <TextView style="@style/SelectSub" android:text="거북목이 잘 보여요" />
+        <LinearLayout style="@style/SettingRow">
+            <LinearLayout style="@style/SettingTexts">
+                <TextView style="@style/SettingLabel" android:text="자세 알림 켜기" />
+                <TextView
+                    style="@style/SettingHint"
+                    android:text="목이 앞으로 나오거나 고개를 너무 숙이면 알려 줘요. 휴대폰을 거치대에 세워 옆에서 찍어야 정확해서, 저학년은 꺼 두는 걸 권해요." />
+            </LinearLayout>
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/swPosture"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
         </LinearLayout>
+    </LinearLayout>
+
+    <!-- 자세 알림을 켰을 때만 보이는 부분 -->
+    <LinearLayout
+        android:id="@+id/postureModeGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- 자세 모드 -->
+        <TextView
+            style="@style/SettingSection"
+            android:text="카메라를 어디에 둘까요?" />
+
+        <TextView
+            style="@style/Text.Caption"
+            android:text="모드마다 자세 기준이 따로 저장돼요" />
 
         <LinearLayout
-            android:id="@+id/cardDiag"
-            style="@style/SelectCard"
-            android:layout_marginEnd="8dp">
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
 
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="78dp"
-                android:contentDescription="45도 배치"
-                android:scaleType="fitCenter"
-                android:src="@drawable/img_mode_diag" />
+            <LinearLayout
+                android:id="@+id/cardSide"
+                style="@style/SelectCard"
+                android:layout_marginEnd="8dp">
 
-            <TextView style="@style/SelectTitle" android:text="45도" />
-            <TextView style="@style/SelectSub" android:text="비스듬한 앞쪽" />
-        </LinearLayout>
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="78dp"
+                    android:contentDescription="측면 배치"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_mode_side" />
 
-        <LinearLayout
-            android:id="@+id/cardFront"
-            style="@style/SelectCard">
+                <TextView style="@style/SelectTitle" android:text="측면" />
+                <TextView style="@style/SelectSub" android:text="거북목이 잘 보여요" />
+            </LinearLayout>
 
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="78dp"
-                android:contentDescription="정면 배치"
-                android:scaleType="fitCenter"
-                android:src="@drawable/img_mode_front" />
+            <LinearLayout
+                android:id="@+id/cardDiag"
+                style="@style/SelectCard"
+                android:layout_marginEnd="8dp">
 
-            <TextView style="@style/SelectTitle" android:text="정면" />
-            <TextView style="@style/SelectSub" android:text="기울어짐이 잘 보여요" />
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="78dp"
+                    android:contentDescription="45도 배치"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_mode_diag" />
+
+                <TextView style="@style/SelectTitle" android:text="45도" />
+                <TextView style="@style/SelectSub" android:text="비스듬한 앞쪽" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/cardFront"
+                style="@style/SelectCard">
+
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="78dp"
+                    android:contentDescription="정면 배치"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/img_mode_front" />
+
+                <TextView style="@style/SelectTitle" android:text="정면" />
+                <TextView style="@style/SelectSub" android:text="기울어짐이 잘 보여요" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 

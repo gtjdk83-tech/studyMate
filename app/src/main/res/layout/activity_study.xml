@@ -188,6 +188,12 @@
             app:icon="@drawable/ic_target" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPause"
+            style="@style/Widget.StudyMate.Button.Stack"
+            android:text="잠시 멈춤"
+            app:icon="@drawable/ic_pause" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCover"
             style="@style/Widget.StudyMate.Button.Stack"
             android:text="화면 가리기"

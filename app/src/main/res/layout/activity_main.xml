@@ -164,6 +164,18 @@
             android:text="공부 시작하기"
             android:textSize="17sp" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnManual"
+            style="@style/Widget.StudyMate.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:text="공부 시간 직접 입력하기"
+            app:icon="@drawable/ic_edit"
+            app:iconGravity="textStart"
+            app:iconSize="18dp"
+            app:iconTint="@color/ink" />
+
         <!-- 최근 기록 -->
         <TextView
             style="@style/Text.Section"
@@ -172,7 +184,7 @@
         <TextView
             android:id="@+id/tvHistoryHint"
             style="@style/Text.Caption"
-            android:text="▶ 기록을 누르면 그때 공부한 모습 영상이 나와요"
+            android:text="▶ 기록을 누르면 그때 공부한 모습 영상이 나와요 · 길게 누르면 지울 수 있어요"
             android:visibility="gone" />
 
         <LinearLayout

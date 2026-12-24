@@ -1,6 +1,8 @@
 package com.studymate.app
 
 import android.Manifest
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
@@ -12,6 +14,8 @@ import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -64,6 +68,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.btnSettings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
+        findViewById<View>(R.id.btnManual).setOnClickListener { showManualEntry() }
         findViewById<View>(R.id.btnShareExcel).setOnClickListener { shareExcel() }
         findViewById<View>(R.id.btnSaveExcel).setOnClickListener {
             if (StudyRepository.load(this).isEmpty()) {
@@ -223,13 +228,14 @@ class MainActivity : AppCompatActivity() {
         val empty = findViewById<View>(R.id.emptyState)
         empty.visibility = if (history.isEmpty()) View.VISIBLE else View.GONE
         findViewById<View>(R.id.tvHistoryHint).visibility =
-            if (history.any { d -> d.sessions.any { it.videoUri != null } }) View.VISIBLE else View.GONE
+            if (history.isNotEmpty()) View.VISIBLE else View.GONE
 
         history.forEachIndexed { idx, d -> container.addView(dayCard(d, idx == 0)) }
 
         if (animate) {
             Anim.fadeUp(findViewById(R.id.heroCard), 0)
             Anim.fadeUp(findViewById(R.id.btnStart), 80)
+            Anim.fadeUp(findViewById(R.id.btnManual), 120)
             if (history.isEmpty()) Anim.fadeUp(empty, 160)
             for (i in 0 until container.childCount) {
                 Anim.fadeUp(container.getChildAt(i), 160L + i * 70L)
@@ -284,7 +290,8 @@ class MainActivity : AppCompatActivity() {
         box.addView(header)
 
         box.addView(TextView(this).apply {
-            text = "${Fmt.duration(d.totalMs)} / 목표 ${Fmt.duration(dGoal)} · 바른 자세 $good%"
+            text = "${Fmt.duration(d.totalMs)} / 목표 ${Fmt.duration(dGoal)}" +
+                if (prefs.postureEnabled) " · 바른 자세 $good%" else ""
             textSize = 13f
             setTextColor(color(R.color.ink_secondary))
             setPadding(0, dp(4), 0, dp(10))
@@ -315,10 +322,14 @@ class MainActivity : AppCompatActivity() {
                 setPadding(0, dp(10), 0, dp(10))
             }
             row.addView(ImageView(this).apply {
-                setImageResource(R.drawable.ic_play)
+                setImageResource(if (s.manual) R.drawable.ic_edit else R.drawable.ic_play)
                 setBackgroundResource(if (hasVideo) R.drawable.bg_circle_coral else R.drawable.bg_circle_soft)
                 imageTintList = ColorStateList.valueOf(
-                    if (hasVideo) color(R.color.rausch) else color(R.color.hairline)
+                    when {
+                        hasVideo -> color(R.color.rausch)
+                        s.manual -> color(R.color.ink_secondary)
+                        else -> color(R.color.hairline)
+                    }
                 )
                 setPadding(dp(9), dp(9), dp(9), dp(9))
                 layoutParams = LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(12) }
@@ -335,8 +346,17 @@ class MainActivity : AppCompatActivity() {
                 setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
             })
             texts.addView(TextView(this).apply {
-                text = "${Fmt.duration(s.studyMs)} · 자세 $sGood% · 경고 ${s.warnings}회" +
-                    if (hasVideo) "" else " · 영상 없음"
+                text = when {
+                    s.manual -> "${Fmt.duration(s.studyMs)} · 직접 입력" +
+                        (s.memo?.let { " · $it" } ?: "")
+                    prefs.postureEnabled && s.studyMs > 0 ->
+                        "${Fmt.duration(s.studyMs)} · 자세 $sGood% · 경고 ${s.warnings}회" +
+                            (if (s.breakMs >= 60_000L) " · 쉼 ${Fmt.duration(s.breakMs)}" else "") +
+                            (if (hasVideo) "" else " · 영상 없음")
+                    else -> Fmt.duration(s.studyMs) +
+                        (if (s.breakMs >= 60_000L) " · 쉼 ${Fmt.duration(s.breakMs)}" else "") +
+                        (if (hasVideo) "" else " · 영상 없음")
+                }
                 textSize = 13f
                 setTextColor(color(R.color.ink_secondary))
             })
@@ -359,8 +379,117 @@ class MainActivity : AppCompatActivity() {
                     )
                 }
             }
+            // 길게 누르면 지우기
+            row.isLongClickable = true
+            row.setOnLongClickListener {
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("이 기록을 지울까요?")
+                    .setMessage(
+                        "${dayFmt.format(Date(s.start))} ${timeFmt.format(Date(s.start))} · ${Fmt.duration(s.studyMs)}" +
+                            if (hasVideo) "\n갤러리에 저장된 영상은 지워지지 않아요." else ""
+                    )
+                    .setPositiveButton("지우기") { _, _ ->
+                        StudyRepository.delete(this, s.start)
+                        refresh(animate = false)
+                    }
+                    .setNegativeButton("취소", null)
+                    .show()
+                true
+            }
             box.addView(row)
         }
         return card
+    }
+
+    // ---------------- 부모님이 공부 시간 직접 입력 ----------------
+
+    private fun showManualEntry() {
+        val view = layoutInflater.inflate(R.layout.dialog_manual, null)
+        val cal = Calendar.getInstance().apply {
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            add(Calendar.HOUR_OF_DAY, -1)
+        }
+        val btnDate = view.findViewById<Button>(R.id.btnDate)
+        val btnTime = view.findViewById<Button>(R.id.btnTime)
+        val etHours = view.findViewById<EditText>(R.id.etHours)
+        val etMinutes = view.findViewById<EditText>(R.id.etMinutes)
+        val etMemo = view.findViewById<EditText>(R.id.etMemo)
+        val dateFmt = SimpleDateFormat("M월 d일 (E)", Locale.KOREA)
+        val timeFmt = SimpleDateFormat("a h:mm", Locale.KOREA)
+        fun showDateTime() {
+            btnDate.text = dateFmt.format(cal.time)
+            btnTime.text = timeFmt.format(cal.time)
+        }
+        showDateTime()
+
+        btnDate.setOnClickListener {
+            DatePickerDialog(this, { _, y, m, d ->
+                cal.set(y, m, d)
+                showDateTime()
+            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).apply {
+                datePicker.maxDate = System.currentTimeMillis()
+            }.show()
+        }
+        btnTime.setOnClickListener {
+            TimePickerDialog(this, { _, h, min ->
+                cal.set(Calendar.HOUR_OF_DAY, h)
+                cal.set(Calendar.MINUTE, min)
+                showDateTime()
+            }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), false).show()
+        }
+        fun quick(h: Int, m: Int) {
+            etHours.setText(h.toString())
+            etMinutes.setText(m.toString())
+        }
+        view.findViewById<View>(R.id.btnQuick30).setOnClickListener { quick(0, 30) }
+        view.findViewById<View>(R.id.btnQuick60).setOnClickListener { quick(1, 0) }
+        view.findViewById<View>(R.id.btnQuick90).setOnClickListener { quick(1, 30) }
+
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle("공부 시간 직접 입력")
+            .setView(view)
+            .setPositiveButton("저장", null)
+            .setNegativeButton("취소", null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+                val h = etHours.text.toString().trim().toIntOrNull() ?: 0
+                val m = etMinutes.text.toString().trim().toIntOrNull() ?: 0
+                val minutes = h * 60 + m
+                if (minutes <= 0) {
+                    Toast.makeText(this, "공부한 시간을 입력해 주세요", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                if (minutes > 16 * 60 || m >= 60) {
+                    Toast.makeText(this, "시간을 다시 확인해 주세요 (분은 0~59)", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                // 같은 분에 입력한 기록끼리 겹치지 않도록 밀리초를 조금 다르게
+                val start = cal.timeInMillis + (System.currentTimeMillis() % 1000)
+                if (start > System.currentTimeMillis()) {
+                    Toast.makeText(this, "아직 오지 않은 시각이에요", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+                val ms = minutes * 60_000L
+                StudyRepository.add(
+                    this,
+                    StudySession(
+                        start = start,
+                        end = start + ms,
+                        studyMs = ms,
+                        badMs = 0L,
+                        warnings = 0,
+                        goalMin = prefs.goalMinutes,
+                        manual = true,
+                        memo = etMemo.text.toString().trim().ifEmpty { null }
+                    )
+                )
+                Toast.makeText(this, "${Fmt.duration(ms)} 기록을 추가했어요", Toast.LENGTH_SHORT).show()
+                dialog.dismiss()
+                refresh(animate = true)
+            }
+        }
+        dialog.show()
     }
 }

@@ -41,10 +41,13 @@ class SettingsActivity : AppCompatActivity() {
                 }.start()
             }
         }
+        sw(R.id.swPosture).setOnCheckedChangeListener { _, on -> updatePostureGroups(on) }
         findViewById<View>(R.id.cardCamFront).setOnClickListener { frontCamera = true; updateSelection() }
         findViewById<View>(R.id.cardCamBack).setOnClickListener { frontCamera = false; updateSelection() }
 
         findViewById<View>(R.id.rowDisplay).setOnClickListener {
+            // 방금 바꾼 '자세 알림' 스위치를 창에 바로 반영
+            prefs.postureEnabled = sw(R.id.swPosture).isChecked
             DisplayOptions.show(this, prefs) { updateDisplaySummary() }
         }
         // 저장 버튼, 화면의 뒤로 버튼, 기기의 뒤로 가기 모두 저장하고 나감
@@ -64,6 +67,13 @@ class SettingsActivity : AppCompatActivity() {
                 .setNegativeButton("취소", null)
                 .show()
         }
+    }
+
+    /** 자세 알림이 꺼져 있으면 카메라 위치·자세 기준 설정을 숨김 */
+    private fun updatePostureGroups(on: Boolean) {
+        val v = if (on) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.postureModeGroup).visibility = v
+        findViewById<View>(R.id.postureLimitGroup).visibility = v
     }
 
     private fun saveAndClose() {
@@ -86,20 +96,23 @@ class SettingsActivity : AppCompatActivity() {
 
     /** '타이머 · 경고 화면'처럼 지금 켜진 항목 요약 */
     private fun updateDisplaySummary() {
+        val p = prefs.postureEnabled
         val on = listOfNotNull(
             "타이머".takeIf { prefs.showTimer },
             "목표 진행률".takeIf { prefs.showGoal },
-            "자세 수치".takeIf { prefs.showPostureInfo },
-            "자세선".takeIf { prefs.showGuide },
+            "자세 수치".takeIf { p && prefs.showPostureInfo },
+            "자세선".takeIf { p && prefs.showGuide },
             "촬영 장수".takeIf { prefs.showShotCount },
-            "기준 잡기 버튼".takeIf { prefs.showCalibrateButton },
-            "경고 화면".takeIf { prefs.showWarningCard }
+            "기준 잡기 버튼".takeIf { p && prefs.showCalibrateButton },
+            "경고 화면".takeIf { p && prefs.showWarningCard }
         )
         findViewById<android.widget.TextView>(R.id.tvDisplaySummary).text =
             if (on.isEmpty()) "'공부 중' 표시와 버튼만 보여요" else "켜짐: " + on.joinToString(" · ")
     }
 
     private fun bind() {
+        sw(R.id.swPosture).isChecked = prefs.postureEnabled
+        updatePostureGroups(prefs.postureEnabled)
         updateDisplaySummary()
         selectedMode = prefs.mode
         frontCamera = prefs.useFrontCamera
@@ -124,6 +137,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun save() {
         prefs.goalMinutes = readInt(R.id.etGoal, prefs.goalMinutes, 1, 1440)
+        prefs.postureEnabled = sw(R.id.swPosture).isChecked
         prefs.mode = selectedMode
         prefs.useFrontCamera = frontCamera
         prefs.countdownSeconds = readInt(R.id.etCountdown, prefs.countdownSeconds, 0, 30)

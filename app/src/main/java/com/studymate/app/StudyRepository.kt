@@ -16,7 +16,13 @@ data class StudySession(
     val goalMin: Int,
     /** 타임랩스 영상 주소 (없으면 null) */
     val videoUri: String? = null,
-    val mode: Int = PostureMode.SIDE
+    val mode: Int = PostureMode.SIDE,
+    /** 부모님이 직접 입력한 기록인지 */
+    val manual: Boolean = false,
+    /** 메모 (직접 입력 때 과목·내용 등) */
+    val memo: String? = null,
+    /** '잠시 멈춤'으로 쉰 시간 */
+    val breakMs: Long = 0L
 )
 
 data class DaySummary(
@@ -49,7 +55,10 @@ object StudyRepository {
                     warnings = o.optInt("warnings", 0),
                     goalMin = o.optInt("goalMin", 120),
                     videoUri = o.optString("videoUri", "").ifEmpty { null },
-                    mode = o.optInt("mode", PostureMode.SIDE)
+                    mode = o.optInt("mode", PostureMode.SIDE),
+                    manual = o.optBoolean("manual", false),
+                    memo = o.optString("memo", "").ifEmpty { null },
+                    breakMs = o.optLong("breakMs", 0L)
                 )
             }
         } catch (e: Exception) {
@@ -69,6 +78,9 @@ object StudyRepository {
                 put("goalMin", s.goalMin)
                 put("videoUri", s.videoUri ?: "")
                 put("mode", s.mode)
+                put("manual", s.manual)
+                put("memo", s.memo ?: "")
+                put("breakMs", s.breakMs)
             })
         }
         ctx.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit().putString(KEY, arr.toString()).apply()
@@ -85,6 +97,11 @@ object StudyRepository {
         val added = incoming.filter { starts.add(it.start) }
         if (added.isNotEmpty()) save(ctx, current + added)
         return added.size
+    }
+
+    /** 기록 하나 지우기 (시작 시각으로 찾음) */
+    fun delete(ctx: Context, start: Long) {
+        save(ctx, load(ctx).filter { it.start != start })
     }
 
     fun clear(ctx: Context) {

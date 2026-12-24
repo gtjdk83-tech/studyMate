@@ -34,6 +34,7 @@ data class PostureResult(
  */
 class PoseEvaluator(private val prefs: Prefs) {
 
+    @Volatile private var postureOn = prefs.postureEnabled
     @Volatile private var mode = prefs.mode
     @Volatile private var neckLimit = prefs.neckLimit(mode)
     @Volatile private var headDownLimit = prefs.headDownLimit(mode)
@@ -41,6 +42,7 @@ class PoseEvaluator(private val prefs: Prefs) {
     @Volatile private var tiltLimit = prefs.shoulderTiltLimit
 
     private fun reload() {
+        postureOn = prefs.postureEnabled
         mode = prefs.mode
         neckLimit = prefs.neckLimit(mode)
         headDownLimit = prefs.headDownLimit(mode)
@@ -64,6 +66,8 @@ class PoseEvaluator(private val prefs: Prefs) {
             lik(pose, PoseLandmark.RIGHT_SHOULDER)
         )
         if (head < PRESENT_TH || shoulder < PRESENT_TH) return notPresent()
+        // 자세 알림이 꺼져 있으면 '자리에 있는지'만 판단
+        if (!postureOn) return PostureResult(true, false, false, "")
         return if (mode == PostureMode.FRONT) front(pose) else side(pose)
     }
 
